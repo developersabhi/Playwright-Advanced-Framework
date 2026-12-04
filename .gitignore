@@ -8,3 +8,8 @@ allure-results/
 allure-report/
 logs/
 downloads/
+
+playwright/.auth/
+
+reports/html/
+reports/allure-results/
