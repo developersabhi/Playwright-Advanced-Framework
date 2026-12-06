@@ -1,21 +1,18 @@
-
-const BasePage = require('../base/BasePage');
+const BasePage = require("../base/BasePage");
 
 class BaseLoginPage extends BasePage {
   constructor(page) {
     super(page);
 
-    this.loginPath = '/login';
+    this.loginPath = "/login";
 
-    // All Login Page Locators
     this.locators = {
       // Optional Popups
       domainPopupClose: page.locator(
-        'a.domain-btn-close[data-bs-dismiss="modal"]'
+        'a.domain-btn-close[data-bs-dismiss="modal"]',
       ),
-
       promoPopupClose: page.locator(
-        'img.gp-closeButton[data-bs-dismiss="modal"]'
+        'img.gp-closeButton[data-bs-dismiss="modal"]',
       ),
 
       // Login Tabs
@@ -23,65 +20,47 @@ class BaseLoginPage extends BasePage {
       userIdTab: page.locator('label[for="userid"]'),
 
       // Login Fields
-      userId: page.locator(
-        'input[formcontrolname="userId"]:visible'
-      ),
+      userId: page.locator('input[formcontrolname="userId"]:visible'),
+      mobileNumber: page.locator("input#login-mobile-number-l"),
 
-      mobileNumber: page.locator(
-        'input#login-mobile-number-l'
+      // Password, MFA and OTP Fields
+      password: page.locator('input.pass_log_id[type="password"]:visible'),
+      mfaCode: page.locator(
+        'input.pass_log_id[placeholder="Enter 6 - Digit Code*"]:visible',
       ),
-
-      password: page.locator(
-        'input.pass_log_id[type="password"]:visible'
+      otpInput: page.locator(
+        'input.pass_log_id[placeholder="Enter OTP"]:visible',
       ),
 
       // Password Visibility
-      passwordToggle: page.locator(
-        'span.toggle-password:visible'
-      ),
+      passwordToggle: page.locator("span.toggle-password:visible"),
 
       // Login Buttons
-      loginButton: page.locator(
-        'button.get-otp-btn:visible'
-      ),
-
-      demoLoginButton: page.locator(
-        'button.back-btn'
-      ),
+      loginButton: page.locator("button.get-otp-btn:visible"),
+      getOtpButton: page.locator("#otp-btn-l"),
+      demoLoginButton: page.locator("button.back-btn"),
 
       // Login Methods
-      passwordOption: page.locator(
-        'input#login-password'
-      ),
-
-      mfaOption: page.locator(
-        'input#login-mfa'
-      ),
-
-      otpOption: page.locator(
-        'input#login-otp'
-      ),
+      passwordOption: page.locator("#login-password"),
+      mfaOption: page.locator("#login-mfa"),
+      otpOption: page.locator("#login-otp"),
 
       // Forgot Password
-      forgotPassword: page.locator(
-        'button.btn-forgot-password'
-      ),
+      forgotPassword: page.locator("button.btn-forgot-password"),
     };
   }
 
-  // Validate locator before action
+  // Validate Locator
   async validateLocator(locator, locatorName) {
     const count = await locator.count();
 
     if (count === 0) {
-      throw new Error(
-        `${locatorName} locator was not found on the page.`
-      );
+      throw new Error(`${locatorName} locator was not found on the page.`);
     }
 
     if (count > 1) {
       throw new Error(
-        `${locatorName} locator matched ${count} elements. Expected only one.`
+        `${locatorName} locator matched ${count} elements. Expected only one.`,
       );
     }
 
@@ -98,10 +77,7 @@ class BaseLoginPage extends BasePage {
     const popup = locator.first();
 
     const isVisible = await popup
-      .waitFor({
-        state: 'visible',
-        timeout,
-      })
+      .waitFor({ state: "visible", timeout })
       .then(() => true)
       .catch(() => false);
 
@@ -110,33 +86,50 @@ class BaseLoginPage extends BasePage {
     }
 
     await popup.click({ timeout });
-
     return true;
   }
 
   // Close All Known Optional Popups
   async closeOptionalPopups() {
-    const domainPopupClosed = await this.closeOptionalPopup(
-      this.locators.domainPopupClose
-    );
+    const domainModal = this.page.locator("#multi-domain-modal");
 
+    // First handle the domain modal
+    const domainModalVisible = await domainModal
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+
+    let domainPopupClosed = false;
+
+    if (domainModalVisible) {
+      domainPopupClosed = await this.closeOptionalPopup(
+        this.locators.domainPopupClose,
+        5000,
+      );
+
+      if (domainPopupClosed) {
+        await domainModal.waitFor({
+          state: "hidden",
+          timeout: 5000,
+        });
+      }
+    }
+
+    // Then handle the promotional popup
     const promoPopupClosed = await this.closeOptionalPopup(
-      this.locators.promoPopupClose
+      this.locators.promoPopupClose,
+      5000,
     );
 
-    return {
-      domainPopupClosed,
-      promoPopupClosed,
-    };
+    return { domainPopupClosed, promoPopupClosed };
   }
 
   // Select Mobile Number Tab
   async selectMobileNumberTab() {
     const locator = await this.validateLocator(
       this.locators.mobileNumberTab,
-      'Mobile Number tab'
+      "Mobile Number tab",
     );
-
     await locator.click();
   }
 
@@ -144,19 +137,14 @@ class BaseLoginPage extends BasePage {
   async selectUserIdTab() {
     const locator = await this.validateLocator(
       this.locators.userIdTab,
-      'User ID tab'
+      "User ID tab",
     );
-
     await locator.click();
   }
 
   // Enter User ID
   async enterUserID(userId) {
-    const locator = await this.validateLocator(
-      this.locators.userId,
-      'User ID'
-    );
-
+    const locator = await this.validateLocator(this.locators.userId, "User ID");
     await locator.fill(userId);
   }
 
@@ -164,9 +152,8 @@ class BaseLoginPage extends BasePage {
   async enterMobileNumber(mobileNumber) {
     const locator = await this.validateLocator(
       this.locators.mobileNumber,
-      'Mobile Number'
+      "Mobile Number",
     );
-
     await locator.fill(mobileNumber);
   }
 
@@ -174,65 +161,135 @@ class BaseLoginPage extends BasePage {
   async enterPassword(password) {
     const locator = await this.validateLocator(
       this.locators.password,
-      'Password'
+      "Password",
     );
-
     await locator.fill(password);
   }
 
-  // Select Login Method: Password, MFA or OTP
+  // Enter MFA Code
+  async enterMfaCode(code) {
+    const locator = await this.validateLocator(
+      this.locators.mfaCode,
+      "MFA Code",
+    );
+
+    await locator.fill(String(code));
+  }
+
+  // Select Login Method
   async selectLoginMethod(method) {
     const methodName = String(method).toLowerCase();
 
     const methodMap = {
-      password: this.locators.passwordOption,
-      mfa: this.locators.mfaOption,
-      otp: this.locators.otpOption,
+      password: {
+        radio: this.locators.passwordOption,
+        label: this.page.locator("label.custom-radio:has(#login-password)"),
+      },
+      mfa: {
+        radio: this.locators.mfaOption,
+        label: this.page.locator("label.custom-radio:has(#login-mfa)"),
+      },
+      otp: {
+        radio: this.locators.otpOption,
+        label: this.page.locator("label.custom-radio:has(#login-otp)"),
+      },
     };
 
-    const locator = methodMap[methodName];
+    const selectedMethod = methodMap[methodName];
 
-    if (!locator) {
+    if (!selectedMethod) {
       throw new Error(
-        `Invalid login method: ${method}. Use password, mfa or otp.`
+        `Invalid login method: ${method}. Use password, mfa or otp.`,
       );
     }
 
     await this.validateLocator(
-      locator,
-      `${methodName} login option`
+      selectedMethod.label,
+      `${methodName} login option label`,
     );
 
-    await locator.check();
+    await selectedMethod.label.click();
+
+    const isChecked = await selectedMethod.radio.isChecked();
+
+    if (!isChecked) {
+      throw new Error(
+        `${methodName} login method was not selected successfully.`,
+      );
+    }
+  }
+
+  // Request OTP
+  async requestOtp() {
+    const locator = await this.validateLocator(
+      this.locators.getOtpButton,
+      "GET OTP button",
+    );
+
+    await locator.waitFor({ state: "visible" });
+
+    if (!(await locator.isEnabled())) {
+      throw new Error(
+        "GET OTP button is disabled. Check the mobile number and OTP state.",
+      );
+    }
+
+    await locator.click();
+
+    await this.locators.otpInput.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await this.locators.otpInput.waitFor({
+      state: "visible",
+    });
+
+    if (!(await this.locators.otpInput.isEnabled())) {
+      throw new Error("OTP input is still disabled after OTP request.");
+    }
+  }
+
+  // Enter OTP
+  async enterOtp(otp) {
+    const locator = await this.validateLocator(
+      this.locators.otpInput,
+      "OTP input",
+    );
+
+    if (!(await locator.isEnabled())) {
+      throw new Error(
+        "OTP input is disabled. Request OTP before entering the code.",
+      );
+    }
+
+    await locator.fill(String(otp));
   }
 
   // Show / Hide Password
   async togglePasswordVisibility() {
     const locator = await this.validateLocator(
       this.locators.passwordToggle,
-      'Password visibility toggle'
+      "Password visibility toggle",
     );
-
     await locator.click();
   }
 
-  // Click Login Button
+  // Click Login
   async clickLogin() {
     const locator = await this.validateLocator(
       this.locators.loginButton,
-      'Login button'
+      "Login button",
     );
-
     await locator.click();
   }
 
-  // Click Demo Login Button
+  // Click Demo Login
   async clickDemoLogin() {
     const locator = await this.validateLocator(
       this.locators.demoLoginButton,
-      'Demo Login button'
+      "Demo Login button",
     );
-
     await locator.click();
   }
 
@@ -240,25 +297,54 @@ class BaseLoginPage extends BasePage {
   async clickForgotPassword() {
     const locator = await this.validateLocator(
       this.locators.forgotPassword,
-      'Forgot Password'
+      "Forgot Password",
     );
-
     await locator.click();
   }
 
-  // Complete Login Using User ID
-  async loginWithUserId(userId, password) {
+  // Mobile + Password
+  async loginWithMobilePassword(mobileNumber, password) {
+    await this.selectMobileNumberTab();
+    await this.selectLoginMethod("password");
+    await this.enterMobileNumber(mobileNumber);
+    await this.enterPassword(password);
+    await this.clickLogin();
+  }
+
+  // Mobile + MFA
+  async loginWithMobileMFA(mobileNumber, code) {
+    await this.selectMobileNumberTab();
+    await this.selectLoginMethod("mfa");
+    await this.enterMobileNumber(mobileNumber);
+    await this.enterMfaCode(code);
+    await this.clickLogin();
+  }
+
+  // Mobile + OTP
+  async loginWithMobileOTP(mobileNumber, otp) {
+    await this.selectMobileNumberTab();
+    await this.selectLoginMethod("otp");
+    await this.enterMobileNumber(mobileNumber);
+    await this.requestOtp();
+    await this.enterOtp(otp);
+    await this.clickLogin();
+  }
+
+  // User ID + Password
+  async loginWithUserIdPassword(userId, password) {
     await this.selectUserIdTab();
+    await this.selectLoginMethod("password");
     await this.enterUserID(userId);
     await this.enterPassword(password);
     await this.clickLogin();
   }
 
-  // Complete Login Using Mobile Number
-  async loginWithMobileNumber(mobileNumber, password) {
-    await this.selectMobileNumberTab();
-    await this.enterMobileNumber(mobileNumber);
-    await this.enterPassword(password);
+  // User ID + MFA
+  async loginWithUserIdMFA(userId, code) {
+    await this.selectUserIdTab();
+    await this.selectLoginMethod("mfa");
+    await this.enterUserID(userId);
+    await this.enterMfaCode(code);
     await this.clickLogin();
   }
 }
