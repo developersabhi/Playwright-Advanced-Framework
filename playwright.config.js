@@ -1,28 +1,8 @@
 
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
-import path from 'path';
-
-// Load root environment configuration
-dotenv.config({
-  path: path.resolve(process.cwd(), '.env'),
-});
-
-// Select environment
-const environment = process.env.ENV || 'qa';
-
-// Load selected environment
-dotenv.config({
-  path: path.resolve(
-    process.cwd(),
-    'config',
-    'environments',
-    `.env.${environment}`
-  ),
-});
+import env from './config/env.js';
 
 export default defineConfig({
-
   // Test directory
   testDir: './tests',
 
@@ -62,7 +42,7 @@ export default defineConfig({
 
   // Common browser settings
   use: {
-    baseURL: process.env.BASE_URL || undefined,
+    baseURL: env.baseURL || undefined,
 
     headless: true,
 
