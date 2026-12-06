@@ -24,7 +24,7 @@ class BaseLoginPage extends BasePage {
 
       // Login Fields
       userId: page.locator(
-        'input[formcontrolname="userId"]'
+        'input[formcontrolname="userId"]:visible'
       ),
 
       mobileNumber: page.locator(
@@ -42,7 +42,7 @@ class BaseLoginPage extends BasePage {
 
       // Login Buttons
       loginButton: page.locator(
-        'button.get-otp-btn'
+        'button.get-otp-btn:visible'
       ),
 
       demoLoginButton: page.locator(
