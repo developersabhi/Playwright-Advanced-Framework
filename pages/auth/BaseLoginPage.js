@@ -1,37 +1,105 @@
 
-const BasePage = require("../base/BasePage");
+const BasePage = require('../base/BasePage');
 
 class BaseLoginPage extends BasePage {
   constructor(page) {
     super(page);
 
-    this.loginPath = "/login";
+    this.loginPath = '/login';
 
+    // All Login Page Locators
     this.locators = {
-      // APK / Domain popup close button
+      // Optional Popups
       domainPopupClose: page.locator(
         'a.domain-btn-close[data-bs-dismiss="modal"]'
       ),
 
-      // Promotional banner popup close button
       promoPopupClose: page.locator(
         'img.gp-closeButton[data-bs-dismiss="modal"]'
+      ),
+
+      // Login Tabs
+      mobileNumberTab: page.locator('label[for="phone"]'),
+      userIdTab: page.locator('label[for="userid"]'),
+
+      // Login Fields
+      userId: page.locator(
+        'input[formcontrolname="userId"]'
+      ),
+
+      mobileNumber: page.locator(
+        'input#login-mobile-number-l'
+      ),
+
+      password: page.locator(
+        'input.pass_log_id[type="password"]:visible'
+      ),
+
+      // Password Visibility
+      passwordToggle: page.locator(
+        'span.toggle-password:visible'
+      ),
+
+      // Login Buttons
+      loginButton: page.locator(
+        'button.get-otp-btn'
+      ),
+
+      demoLoginButton: page.locator(
+        'button.back-btn'
+      ),
+
+      // Login Methods
+      passwordOption: page.locator(
+        'input#login-password'
+      ),
+
+      mfaOption: page.locator(
+        'input#login-mfa'
+      ),
+
+      otpOption: page.locator(
+        'input#login-otp'
+      ),
+
+      // Forgot Password
+      forgotPassword: page.locator(
+        'button.btn-forgot-password'
       ),
     };
   }
 
-  // Open login page
+  // Validate locator before action
+  async validateLocator(locator, locatorName) {
+    const count = await locator.count();
+
+    if (count === 0) {
+      throw new Error(
+        `${locatorName} locator was not found on the page.`
+      );
+    }
+
+    if (count > 1) {
+      throw new Error(
+        `${locatorName} locator matched ${count} elements. Expected only one.`
+      );
+    }
+
+    return locator;
+  }
+
+  // Open Login Page
   async openLoginPage() {
     await this.navigate(this.loginPath);
   }
 
-  // Close an optional popup if it appears
+  // Close Optional Popup
   async closeOptionalPopup(locator, timeout = 2000) {
     const popup = locator.first();
 
     const isVisible = await popup
       .waitFor({
-        state: "visible",
+        state: 'visible',
         timeout,
       })
       .then(() => true)
@@ -46,7 +114,7 @@ class BaseLoginPage extends BasePage {
     return true;
   }
 
-  // Handle all known optional popups
+  // Close All Known Optional Popups
   async closeOptionalPopups() {
     const domainPopupClosed = await this.closeOptionalPopup(
       this.locators.domainPopupClose
@@ -62,51 +130,133 @@ class BaseLoginPage extends BasePage {
     };
   }
 
+  // Select Mobile Number Tab
+  async selectMobileNumberTab() {
+    const locator = await this.validateLocator(
+      this.locators.mobileNumberTab,
+      'Mobile Number tab'
+    );
+
+    await locator.click();
+  }
+
+  // Select User ID Tab
+  async selectUserIdTab() {
+    const locator = await this.validateLocator(
+      this.locators.userIdTab,
+      'User ID tab'
+    );
+
+    await locator.click();
+  }
+
   // Enter User ID
   async enterUserID(userId) {
-    if (!this.locators.userId) {
-      throw new Error("User ID locator is not configured.");
-    }
+    const locator = await this.validateLocator(
+      this.locators.userId,
+      'User ID'
+    );
 
-    await this.locators.userId.fill(userId);
+    await locator.fill(userId);
   }
 
   // Enter Mobile Number
   async enterMobileNumber(mobileNumber) {
-    if (!this.locators.mobileNumber) {
-      throw new Error("Mobile Number locator is not configured.");
-    }
+    const locator = await this.validateLocator(
+      this.locators.mobileNumber,
+      'Mobile Number'
+    );
 
-    await this.locators.mobileNumber.fill(mobileNumber);
+    await locator.fill(mobileNumber);
   }
 
   // Enter Password
   async enterPassword(password) {
-    if (!this.locators.password) {
-      throw new Error("Password locator is not configured.");
-    }
+    const locator = await this.validateLocator(
+      this.locators.password,
+      'Password'
+    );
 
-    await this.locators.password.fill(password);
+    await locator.fill(password);
   }
 
-  // Click Login
+  // Select Login Method: Password, MFA or OTP
+  async selectLoginMethod(method) {
+    const methodName = String(method).toLowerCase();
+
+    const methodMap = {
+      password: this.locators.passwordOption,
+      mfa: this.locators.mfaOption,
+      otp: this.locators.otpOption,
+    };
+
+    const locator = methodMap[methodName];
+
+    if (!locator) {
+      throw new Error(
+        `Invalid login method: ${method}. Use password, mfa or otp.`
+      );
+    }
+
+    await this.validateLocator(
+      locator,
+      `${methodName} login option`
+    );
+
+    await locator.check();
+  }
+
+  // Show / Hide Password
+  async togglePasswordVisibility() {
+    const locator = await this.validateLocator(
+      this.locators.passwordToggle,
+      'Password visibility toggle'
+    );
+
+    await locator.click();
+  }
+
+  // Click Login Button
   async clickLogin() {
-    if (!this.locators.loginButton) {
-      throw new Error("Login button locator is not configured.");
-    }
+    const locator = await this.validateLocator(
+      this.locators.loginButton,
+      'Login button'
+    );
 
-    await this.locators.loginButton.click();
+    await locator.click();
   }
 
-  // Complete login using User ID
+  // Click Demo Login Button
+  async clickDemoLogin() {
+    const locator = await this.validateLocator(
+      this.locators.demoLoginButton,
+      'Demo Login button'
+    );
+
+    await locator.click();
+  }
+
+  // Click Forgot Password
+  async clickForgotPassword() {
+    const locator = await this.validateLocator(
+      this.locators.forgotPassword,
+      'Forgot Password'
+    );
+
+    await locator.click();
+  }
+
+  // Complete Login Using User ID
   async loginWithUserId(userId, password) {
+    await this.selectUserIdTab();
     await this.enterUserID(userId);
     await this.enterPassword(password);
     await this.clickLogin();
   }
 
-  // Complete login using Mobile Number
+  // Complete Login Using Mobile Number
   async loginWithMobileNumber(mobileNumber, password) {
+    await this.selectMobileNumberTab();
     await this.enterMobileNumber(mobileNumber);
     await this.enterPassword(password);
     await this.clickLogin();
