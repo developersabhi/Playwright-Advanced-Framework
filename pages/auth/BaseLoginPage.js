@@ -1,3 +1,4 @@
+
 const BasePage = require("../base/BasePage");
 
 class BaseLoginPage extends BasePage {
@@ -46,7 +47,9 @@ class BaseLoginPage extends BasePage {
       otpOption: page.locator("#login-otp"),
 
       // Forgot Password
-      forgotPassword: page.locator("button.btn-forgot-password"),
+      forgotPassword: page.getByText("Forgot Password?", {
+        exact: true,
+      }),
     };
   }
 
@@ -55,7 +58,9 @@ class BaseLoginPage extends BasePage {
     const count = await locator.count();
 
     if (count === 0) {
-      throw new Error(`${locatorName} locator was not found on the page.`);
+      throw new Error(
+        `${locatorName} locator was not found on the page.`,
+      );
     }
 
     if (count > 1) {
@@ -70,6 +75,10 @@ class BaseLoginPage extends BasePage {
   // Open Login Page
   async openLoginPage() {
     await this.navigate(this.loginPath);
+
+    await this.page.waitForLoadState("domcontentloaded");
+
+    await this.closeOptionalPopups();
   }
 
   // Close Optional Popup
@@ -86,6 +95,7 @@ class BaseLoginPage extends BasePage {
     }
 
     await popup.click({ timeout });
+
     return true;
   }
 
@@ -121,7 +131,10 @@ class BaseLoginPage extends BasePage {
       5000,
     );
 
-    return { domainPopupClosed, promoPopupClosed };
+    return {
+      domainPopupClosed,
+      promoPopupClosed,
+    };
   }
 
   // Select Mobile Number Tab
@@ -130,6 +143,7 @@ class BaseLoginPage extends BasePage {
       this.locators.mobileNumberTab,
       "Mobile Number tab",
     );
+
     await locator.click();
   }
 
@@ -139,12 +153,17 @@ class BaseLoginPage extends BasePage {
       this.locators.userIdTab,
       "User ID tab",
     );
+
     await locator.click();
   }
 
   // Enter User ID
   async enterUserID(userId) {
-    const locator = await this.validateLocator(this.locators.userId, "User ID");
+    const locator = await this.validateLocator(
+      this.locators.userId,
+      "User ID",
+    );
+
     await locator.fill(userId);
   }
 
@@ -154,7 +173,8 @@ class BaseLoginPage extends BasePage {
       this.locators.mobileNumber,
       "Mobile Number",
     );
-    await locator.fill(mobileNumber);
+
+    await locator.fill(String(mobileNumber));
   }
 
   // Enter Password
@@ -163,6 +183,7 @@ class BaseLoginPage extends BasePage {
       this.locators.password,
       "Password",
     );
+
     await locator.fill(password);
   }
 
@@ -183,15 +204,21 @@ class BaseLoginPage extends BasePage {
     const methodMap = {
       password: {
         radio: this.locators.passwordOption,
-        label: this.page.locator("label.custom-radio:has(#login-password)"),
+        label: this.page.locator(
+          "label.custom-radio:has(#login-password)",
+        ),
       },
       mfa: {
         radio: this.locators.mfaOption,
-        label: this.page.locator("label.custom-radio:has(#login-mfa)"),
+        label: this.page.locator(
+          "label.custom-radio:has(#login-mfa)",
+        ),
       },
       otp: {
         radio: this.locators.otpOption,
-        label: this.page.locator("label.custom-radio:has(#login-otp)"),
+        label: this.page.locator(
+          "label.custom-radio:has(#login-otp)",
+        ),
       },
     };
 
@@ -241,12 +268,10 @@ class BaseLoginPage extends BasePage {
       timeout: 10000,
     });
 
-    await this.locators.otpInput.waitFor({
-      state: "visible",
-    });
-
     if (!(await this.locators.otpInput.isEnabled())) {
-      throw new Error("OTP input is still disabled after OTP request.");
+      throw new Error(
+        "OTP input is still disabled after OTP request.",
+      );
     }
   }
 
@@ -272,6 +297,7 @@ class BaseLoginPage extends BasePage {
       this.locators.passwordToggle,
       "Password visibility toggle",
     );
+
     await locator.click();
   }
 
@@ -281,6 +307,7 @@ class BaseLoginPage extends BasePage {
       this.locators.loginButton,
       "Login button",
     );
+
     await locator.click();
   }
 
@@ -290,6 +317,7 @@ class BaseLoginPage extends BasePage {
       this.locators.demoLoginButton,
       "Demo Login button",
     );
+
     await locator.click();
   }
 
@@ -299,6 +327,7 @@ class BaseLoginPage extends BasePage {
       this.locators.forgotPassword,
       "Forgot Password",
     );
+
     await locator.click();
   }
 

@@ -1,15 +1,17 @@
 const { test, expect } = require("@playwright/test");
 const UserLoginPage = require("../../pages/auth/UserLoginPage");
+const TestDataFactory = require("../../utils/testDataFactory");
+
+const user = TestDataFactory.getUser("user");
 
 test.describe("User Login Page", () => {
   let loginPage;
 
   test.beforeEach(async ({ page }) => {
-    loginPage = new UserLoginPage(page);
+  loginPage = new UserLoginPage(page);
 
-    await loginPage.openLoginPage();
-    await loginPage.closeOptionalPopups();
-  });
+  await loginPage.openLoginPage();
+});
 
   test("should open the login page", async ({ page }) => {
     await expect(page).toHaveURL(/\/login/);
@@ -73,4 +75,17 @@ test.describe("User Login Page", () => {
     await expect(loginPage.locators.mfaCode).toBeVisible();
     await expect(loginPage.locators.password).toBeHidden();
   });
+
+  test("should login with current user password", async ({ page }) => {
+  await loginPage.loginWithMobilePassword(
+    user.mobileNumber,
+    user.currentPassword
+  );
+
+  await expect(page.locator("body")).toContainText("Open Bets", {
+    timeout: 15000,
+  });
+});
+
+  
 });
