@@ -1,6 +1,7 @@
 {
   "user": {
     "mobileNumber": "7777777777",
+    "otp":"123456",
     "currentPassword": "Aa123456",
     "newPassword": "Aa1234567"
   }

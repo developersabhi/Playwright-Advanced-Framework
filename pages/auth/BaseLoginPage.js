@@ -1,4 +1,3 @@
-
 const BasePage = require("../base/BasePage");
 
 class BaseLoginPage extends BasePage {
@@ -58,9 +57,7 @@ class BaseLoginPage extends BasePage {
     const count = await locator.count();
 
     if (count === 0) {
-      throw new Error(
-        `${locatorName} locator was not found on the page.`,
-      );
+      throw new Error(`${locatorName} locator was not found on the page.`);
     }
 
     if (count > 1) {
@@ -159,10 +156,7 @@ class BaseLoginPage extends BasePage {
 
   // Enter User ID
   async enterUserID(userId) {
-    const locator = await this.validateLocator(
-      this.locators.userId,
-      "User ID",
-    );
+    const locator = await this.validateLocator(this.locators.userId, "User ID");
 
     await locator.fill(userId);
   }
@@ -204,21 +198,15 @@ class BaseLoginPage extends BasePage {
     const methodMap = {
       password: {
         radio: this.locators.passwordOption,
-        label: this.page.locator(
-          "label.custom-radio:has(#login-password)",
-        ),
+        label: this.page.locator("label.custom-radio:has(#login-password)"),
       },
       mfa: {
         radio: this.locators.mfaOption,
-        label: this.page.locator(
-          "label.custom-radio:has(#login-mfa)",
-        ),
+        label: this.page.locator("label.custom-radio:has(#login-mfa)"),
       },
       otp: {
         radio: this.locators.otpOption,
-        label: this.page.locator(
-          "label.custom-radio:has(#login-otp)",
-        ),
+        label: this.page.locator("label.custom-radio:has(#login-otp)"),
       },
     };
 
@@ -269,9 +257,7 @@ class BaseLoginPage extends BasePage {
     });
 
     if (!(await this.locators.otpInput.isEnabled())) {
-      throw new Error(
-        "OTP input is still disabled after OTP request.",
-      );
+      throw new Error("OTP input is still disabled after OTP request.");
     }
   }
 
@@ -323,10 +309,14 @@ class BaseLoginPage extends BasePage {
 
   // Click Forgot Password
   async clickForgotPassword() {
-    const locator = await this.validateLocator(
-      this.locators.forgotPassword,
-      "Forgot Password",
-    );
+    const locator = this.locators.forgotPassword;
+
+    await locator.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await this.validateLocator(locator, "Forgot Password");
 
     await locator.click();
   }

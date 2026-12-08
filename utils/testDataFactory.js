@@ -16,6 +16,7 @@ class TestDataFactory {
 
     return {
       mobileNumber: user.mobileNumber,
+      otp: user.otp,
       currentPassword: user.currentPassword,
       newPassword: user.newPassword,
     };
