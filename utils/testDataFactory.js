@@ -21,6 +21,17 @@ class TestDataFactory {
       newPassword: user.newPassword,
     };
   }
+
+  static getSignUpData() {
+    const signup = this.getUser("signup");
+
+    return {
+      mobileNumber: signup.mobileNumber,
+      otp: signup.otp,
+      password: signup.password,
+      confirmPassword: signup.confirmPassword,
+    };
+  }
 }
 
 module.exports = TestDataFactory;
